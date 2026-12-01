@@ -40,6 +40,7 @@ flowchart LR
 
     heautou -- "setup URL / OIDC" --> apps
     heautou -- "setup URL / OIDC" --> allinone
+    heautou -- "setup URL / OIDC<br/>mcp-skills-manager" --> mcpservers
     mcpservers -- "/mcp tools" --> allinone
     mcpservers -- "/mcp tools, LAN discovery" --> piece
     models --> allinone
@@ -97,8 +98,12 @@ Point an app's `*_DATABASE_URL` at your own Postgres to skip the bundled one.
 
 ## mcp
 
-Three MCP servers that don't depend on each other. Each one has a bearer
-token, a `/mcp` endpoint and a web UI. None of them needs a database.
+Three MCP servers that don't depend on each other. Each one has a `/mcp`
+endpoint and a web UI. mcp-ragdown and mcp-actual each check one bearer token
+and need no database. mcp-skills-manager signs people in through heautou or any
+OIDC issuer, checks an API key per client, and keeps everything in Postgres.
+Its `skills-data` volume holds only what a version before 5 left to import, and
+exports.
 
 ```mermaid
 flowchart LR
@@ -110,10 +115,15 @@ flowchart LR
         actual["mcp-actual :3101<br/>Actual Budget"]
     end
 
+    heautou["heautou<br/>personal cloud"]
+    pg[("postgres 18<br/>mcp_skills")]
     notes[/"NOTES_DIR → /docs"/]
     actualsrv[("Actual Budget server<br/>ACTUAL_SERVER_URL")]
 
-    clients -- "Bearer token · /mcp" --> skills & ragdown & actual
+    heautou -. "sign-in" .-> skills
+    clients -- "API key · /mcp" --> skills
+    clients -- "Bearer token · /mcp" --> ragdown & actual
+    skills -- "DATABASE_URL" --> pg
     notes --> ragdown
     actual -- "sync" --> actualsrv
 ```

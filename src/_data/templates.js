@@ -56,17 +56,19 @@ module.exports = [
     guide: "/guides/mcp/",
     title: "Cubic Echo: MCP servers",
     description:
-      "mcp-skills-manager (skills), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget).",
-    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Empty tokens are generated and printed to each server's logs. Guide: https://cubicecho.com/guides/mcp/",
+      "mcp-skills-manager (skills), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget), with a Postgres for mcp-skills-manager.",
+    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Open mcp-skills-manager within 15 minutes of its start to set up sign-in (pair it with heautou), then make an API key for each MCP client. The other two generate an empty token and print it to their logs. Upgrading a stack from before mcp-skills-manager 5? Read https://cubicecho.com/guides/mcp/#upgrading-to-5 first. Guide: https://cubicecho.com/guides/mcp/",
     categories: ["cubicecho", "mcp", "ai"],
     env: [
+      publicHost,
+      postgresPassword,
+      secret("SKILLS_AUTH_SECRET", "mcp-skills-manager session secret"),
       {
         name: "NOTES_DIR",
         label: "Notes folder",
         description: "Absolute path on the host to the Markdown folder mcp-ragdown indexes.",
         default: "./notes",
       },
-      secret("SKILLS_TOKEN", "mcp-skills-manager token"),
       secret("RAGDOWN_TOKEN", "mcp-ragdown token"),
       secret("ACTUAL_MCP_TOKEN", "mcp-actual token"),
       {

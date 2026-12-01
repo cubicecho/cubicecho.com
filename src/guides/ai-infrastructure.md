@@ -64,7 +64,8 @@ place and every app that uses it follows.
    [heautou](/projects/heautou/) by pasting a setup URL, exactly like the
    personal-cloud apps, or set the `AI_ROUTER_OIDC_*` vars.
 2. Add your model servers as providers, and the MCP servers from
-   [Give your agents tools](/guides/mcp/).
+   [Give your agents tools](/guides/mcp/), each with its token, or an API key
+   for mcp-skills-manager.
 3. Make an agent, a workspace, and a workspace key.
 4. Point apps at `http://<PUBLIC_HOST>:3202/v1` with that key, and the agent's
    name as the model. The same agents are served as tools at `/mcp`.
@@ -158,6 +159,8 @@ claude mcp add --transport http router http://<PUBLIC_HOST>:3200/mcp \
 The token is printed to its logs on first start unless you set
 `MCP_ROUTER_TOKEN`. It can also find MCP servers that advertise themselves on
 the LAN, such as mcp-skills-manager with "Advertise on the local network" on.
+mcp-skills-manager still wants an API key, made under its **Settings → API
+keys**.
 
 ### Models: llm-router
 
