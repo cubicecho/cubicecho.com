@@ -1,25 +1,24 @@
 # Cubic Echo — MCP servers
-# mcp-skills-manager (with its Postgres), mcp-ragdown and mcp-actual.
+# mcp-skills-manager, mcp-ragdown and mcp-actual, and a Postgres for the first.
 # https://cubicecho.com/guides/mcp/
 #
 # Don't use Actual Budget? Delete the mcp-actual service and its volume.
 #
-# Set in the stack's environment (generate secrets with `openssl rand -hex 32`):
-#   PUBLIC_HOST             this machine's LAN address or hostname
+# Set in the stack's environment (generate secrets and tokens with
+# `openssl rand -hex 32`, and keep them):
+#   PUBLIC_HOST             this machine's LAN address or hostname, e.g. 192.168.1.10
 #   POSTGRES_PASSWORD
-#   SKILLS_AUTH_SECRET      signs mcp-skills-manager's sessions, 32+ characters
+#   SKILLS_AUTH_SECRET      signs mcp-skills-manager's sessions
 #   RAGDOWN_TOKEN, ACTUAL_MCP_TOKEN
 #   NOTES_DIR               the Markdown folder mcp-ragdown indexes (default ./notes)
 #   ACTUAL_SERVER_URL, ACTUAL_PASSWORD, ACTUAL_SYNC_ID   for mcp-actual
 #
-# If RAGDOWN_TOKEN or ACTUAL_MCP_TOKEN is empty, one is generated and logged.
-# Optional: SKILLS_SECURE_LOCAL_NET=true   whoever opens mcp-skills-manager's UI is
-#                           the admin, and /mcp needs no key. Only on a network you
-#                           trust; otherwise sign-in is OIDC (see the guide).
-# Set SKILLS_DATABASE_URL to use your own Postgres (18 or later) instead.
+# mcp-ragdown and mcp-actual generate an empty token and print it to their logs.
+# mcp-skills-manager has no token: people sign in (pair it with heautou, or set
+# SKILLS_OIDC_*), and each MCP client gets an API key from its Settings.
 #
-# Upgrading from mcp-skills-manager 4.x? It needs a chown first:
-# https://cubicecho.com/guides/mcp/#upgrading-mcp-skills-manager-from-4-x
+# Upgrading a stack made before mcp-skills-manager 5? Read this first:
+# https://cubicecho.com/guides/mcp/#upgrading-to-5
 name: cubicecho-mcp
 
 services:
@@ -35,12 +34,14 @@ services:
       OIDC_ISSUER: ${SKILLS_OIDC_ISSUER:-}   # or pair with heautou from the sign-in page
       OIDC_CLIENT_ID: ${SKILLS_OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${SKILLS_OIDC_CLIENT_SECRET:-}
-      SECURE_LOCAL_NET: ${SKILLS_SECURE_LOCAL_NET:-${SECURE_LOCAL_NET:-false}}
-      TRUST_PROXY: ${TRUST_PROXY:-false}
+      OIDC_CLIENT_AUTH: ${SKILLS_OIDC_CLIENT_AUTH:-}
+      OIDC_NAME: ${SKILLS_OIDC_NAME:-}
+      SECURE_LOCAL_NET: ${SKILLS_SECURE_LOCAL_NET:-${SECURE_LOCAL_NET:-}}
+      TRUST_PROXY: ${SKILLS_TRUST_PROXY:-false}
     ports:
       - "${SKILLS_PORT:-3100}:3000"
     volumes:
-      - skills-data:/data   # 4.x files are imported from here; runs as uid 1000
+      - skills-data:/data
 
   mcp-ragdown:
     image: vantreeseba/mcp-ragdown:latest
@@ -73,21 +74,30 @@ services:
     volumes:
       - actual-data:/data
 
-  # For mcp-skills-manager, which needs Postgres 18 or later.
+  # mcp-skills-manager needs Postgres 18 or later; the other two need none.
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: cubicecho
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: mcp_skills
+      POSTGRES_DB: cubicecho
+    configs:
+      - source: create-databases
+        target: /docker-entrypoint-initdb.d/create-databases.sql
     volumes:
-      - postgres-data:/var/lib/postgresql   # 18 and later: the parent folder, not /data
+      - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cubicecho -d mcp_skills"]
+      test: ["CMD-SHELL", "pg_isready -U cubicecho -d cubicecho"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+# Runs once, when the Postgres volume is first created.
+configs:
+  create-databases:
+    content: |
+      CREATE DATABASE mcp_skills;
 
 volumes:
   skills-data:

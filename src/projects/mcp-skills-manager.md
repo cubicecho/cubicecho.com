@@ -17,8 +17,8 @@ skills change.
 Discovery meta-tools (`list_skills`, `search_skills`) let an agent find the
 right skill, and agent-side authoring tools plus a markdown web editor let you
 create, update, rename, and delete them. Named workspaces expose curated
-subsets. Runs over both stdio and HTTP. On the server, people sign in with OIDC —
-pair it with [heautou](/projects/heautou/) — and every client gets an API key of
-its own.
+subsets. Runs over both stdio and HTTP. On a server, people sign in through
+[heautou](/projects/heautou/) or any OpenID Connect provider, and each agent
+has an API key of its own.
 
 Stack: TypeScript + Node/Express, GraphQL, Postgres, React web UI, Docker.

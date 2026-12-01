@@ -37,10 +37,8 @@ The registry is one URL:
 | --- | --- | --- |
 {% for a in qnap.apps %}| [{{ a.title }}](/projects/{{ a.slug }}/) | {{ a.ports[0] | replace("/tcp", "") | replace(r/:.*/, "") }} | {% for v in a.volumes %}`{{ v.bind | replace("/Container/", "") }}`{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
-[mcp-router](/projects/mcp-router/) and
-[mcp-skills-manager](/projects/mcp-skills-manager/) are not in this list: since
-3.0 and 5.0 they need a Postgres. Run them from the AI, piecemeal and MCP stacks
-below, or mcp-router on its own from
+[mcp-router](/projects/mcp-router/) is not in this list: since 3.0 it needs a
+Postgres. Run it from the AI, piecemeal stack below, or on its own from
 [its QNAP files](https://github.com/cubicecho/mcp-router/tree/main/deploy/qnap).
 
 An empty token is generated on first start and printed to the container's log.
@@ -74,9 +72,17 @@ stack's guide explains each one.
 - **Ports:** every app has its own port, the same as in the other guides, and
   none of them is QTS's own `8080`. If one is taken on your NAS, change the
   left-hand number of its `ports:` entry.
-- **The personal-cloud and AI stacks** create their databases with an inline
-  `configs:` block, which needs a recent Docker Compose. If **Validate YAML**
+- **Every stack** creates its databases with an inline `configs:` block, which
+  needs a recent Docker Compose. If **Validate YAML**
   rejects it, update Container Station.
+- **mcp-skills-manager moved** from the app templates to the
+  [mcp stack](/qnap/mcp.yml), because version 5 needs a Postgres. Coming from
+  the app template, follow [Upgrading to 5](/guides/mcp/#upgrading-to-5) with
+  its folder, `/share/Container/mcp-skills-manager/data`, in place of the
+  volume: back it up, remove the old container, and give the folder to uid 1000.
+  In the stack file, change `skills-data:/data` to
+  `/share/Container/mcp-skills-manager/data:/data`, and delete any service you
+  don't want, such as a mcp-ragdown you already run on its own.
 - **Not yet tried on a NAS.** The files follow QNAP's documented format and
   [mcp-router's QNAP files](https://github.com/cubicecho/mcp-router/tree/main/deploy/qnap),
   but this registry hasn't been deployed on QNAP hardware yet. If something

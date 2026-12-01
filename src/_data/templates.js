@@ -56,20 +56,13 @@ module.exports = [
     guide: "/guides/mcp/",
     title: "Cubic Echo: MCP servers",
     description:
-      "mcp-skills-manager (skills, with its Postgres), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget).",
-    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Pair mcp-skills-manager with heautou from its sign-in page within 15 minutes of starting. An empty ragdown or actual token is generated and printed to its logs. Upgrading mcp-skills-manager from 4.x takes a few steps, in the guide. Guide: https://cubicecho.com/guides/mcp/",
+      "mcp-skills-manager (skills), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget), with a Postgres for mcp-skills-manager.",
+    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Open mcp-skills-manager within 15 minutes of its start to set up sign-in (pair it with heautou), then make an API key for each MCP client. The other two generate an empty token and print it to their logs. Upgrading a stack from before mcp-skills-manager 5? Read https://cubicecho.com/guides/mcp/#upgrading-to-5 first. Guide: https://cubicecho.com/guides/mcp/",
     categories: ["cubicecho", "mcp", "ai"],
     env: [
       publicHost,
       postgresPassword,
       secret("SKILLS_AUTH_SECRET", "mcp-skills-manager session secret"),
-      {
-        name: "SKILLS_SECURE_LOCAL_NET",
-        label: "mcp-skills-manager: trusted network (optional)",
-        description:
-          "true signs whoever opens mcp-skills-manager's UI in as the admin and opens its /mcp without a key. Only on a network you trust.",
-        optional: true,
-      },
       {
         name: "NOTES_DIR",
         label: "Notes folder",

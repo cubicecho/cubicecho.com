@@ -39,9 +39,9 @@ flowchart LR
     models[("model servers<br/>Ollama, llama.cpp, hosted APIs")]
 
     heautou -- "setup URL / OIDC" --> apps
-    heautou -- "setup URL / OIDC<br/>(mcp-skills-manager)" --> mcpservers
     heautou -- "setup URL / OIDC" --> allinone
     heautou -- "setup URL / OIDC<br/>(mcp-router)" --> piece
+    heautou -- "setup URL / OIDC<br/>mcp-skills-manager" --> mcpservers
     mcpservers -- "/mcp tools" --> allinone
     mcpservers -- "/mcp tools, LAN discovery" --> piece
     models --> allinone
@@ -99,10 +99,12 @@ Point an app's `*_DATABASE_URL` at your own Postgres to skip the bundled one.
 
 ## mcp
 
-Three MCP servers that don't depend on each other, each with a `/mcp` endpoint
-and a web UI. mcp-ragdown and mcp-actual each take a bearer token and need no
-database. mcp-skills-manager signs people in through heautou or any OIDC issuer,
-takes API keys made in its UI from clients, and keeps everything in a Postgres 18.
+Three MCP servers that don't depend on each other. Each one has a `/mcp`
+endpoint and a web UI. mcp-ragdown and mcp-actual each check one bearer token
+and need no database. mcp-skills-manager signs people in through heautou or any
+OIDC issuer, checks an API key per client, and keeps everything in Postgres.
+Its `skills-data` volume holds only what a version before 5 left to import, and
+exports.
 
 ```mermaid
 flowchart LR
@@ -112,12 +114,14 @@ flowchart LR
         skills["mcp-skills-manager :3100<br/>skills"]
         ragdown["mcp-ragdown :3102<br/>search Markdown notes"]
         actual["mcp-actual :3101<br/>Actual Budget"]
-        pg[("postgres 18<br/>mcp_skills")]
     end
 
+    heautou["heautou<br/>personal cloud"]
+    pg[("postgres 18<br/>mcp_skills")]
     notes[/"NOTES_DIR → /docs"/]
     actualsrv[("Actual Budget server<br/>ACTUAL_SERVER_URL")]
 
+    heautou -. "sign-in" .-> skills
     clients -- "API key · /mcp" --> skills
     clients -- "Bearer token · /mcp" --> ragdown & actual
     skills -- "DATABASE_URL" --> pg
