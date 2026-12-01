@@ -37,6 +37,12 @@ The registry is one URL:
 | --- | --- | --- |
 {% for a in qnap.apps %}| [{{ a.title }}](/projects/{{ a.slug }}/) | {{ a.ports[0] | replace("/tcp", "") | replace(r/:.*/, "") }} | {% for v in a.volumes %}`{{ v.bind | replace("/Container/", "") }}`{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
+[mcp-router](/projects/mcp-router/) and
+[mcp-skills-manager](/projects/mcp-skills-manager/) are not in this list: since
+3.0 and 5.0 they need a Postgres. Run them from the AI, piecemeal and MCP stacks
+below, or mcp-router on its own from
+[its QNAP files](https://github.com/cubicecho/mcp-router/tree/main/deploy/qnap).
+
 An empty token is generated on first start and printed to the container's log.
 heautou needs `ISSUER_URL` set to this NAS's address, such as
 `http://192.168.1.10:3000/oidc`; open it within ten minutes of first start to

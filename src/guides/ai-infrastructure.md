@@ -40,6 +40,7 @@ Set these in the stack's environment; generate each secret with
 | `PUBLIC_HOST` | all in one | this machine's LAN address or hostname; ai-router builds its own URL from it |
 | `POSTGRES_PASSWORD` | both | the shared Postgres |
 | `AI_ROUTER_AUTH_SECRET` | all in one | ai-router's session secret |
+| `MCP_ROUTER_AUTH_SECRET` | piecemeal | mcp-router's session secret, at least 32 characters |
 | `LLM_ROUTER_TOKEN` | piecemeal | llm-router's token; agent-router uses it too, so set it rather than letting one generate |
 | `AGENT_ROUTER_ADMIN_TOKEN` | piecemeal | admin on agent-router's `/graphql` |
 | `AGENT_ROUTER_SRC` | piecemeal | path to a checkout of agent-router |
@@ -125,6 +126,7 @@ flowchart LR
     min -- "/v1 models" --> llmr
     min -. "/v1 agents" .-> agr
     task --> llmr
+    mcpr --> pg
     agr --> pg
     min --> pg
     task --> pg
@@ -155,9 +157,58 @@ claude mcp add --transport http router http://<PUBLIC_HOST>:3200/mcp \
   --header "Authorization: Bearer <token>"
 ```
 
-The token is printed to its logs on first start unless you set
-`MCP_ROUTER_TOKEN`. It can also find MCP servers that advertise themselves on
-the LAN, such as mcp-skills-manager with "Advertise on the local network" on.
+Every client sends an API key of its own. Make one under
+**Settings → API keys**; it is shown once. The config lives in the shared
+Postgres, and is managed from the UI or over GraphQL at `/graphql`.
+
+People sign in to the UI, one of two ways:
+
+- **Trusted network.** Set `MCP_ROUTER_SECURE_LOCAL_NET=true` and whoever opens
+  the UI is the local admin. It also opens the `/mcp` endpoints without a key,
+  so only use it on a network nothing hostile can reach.
+- **OIDC**, such as [heautou](/projects/heautou/). mcp-router has to know its own
+  address before a provider can send you back to it, and that is a setting:
+  1. Start with `MCP_ROUTER_SECURE_LOCAL_NET=true` and open
+     `http://<PUBLIC_HOST>:3200`.
+  2. In **Settings**, set the public URL to that address, then paste a setup
+     URL from heautou. Pair before the next step, or nobody can sign in.
+  3. Set the variable back to `false`, redeploy, and sign in. The first person
+     in through the provider is the admin. Revoke any API key you don't know.
+
+  Or set the `MCP_ROUTER_OIDC_*` vars, with
+  `http://<PUBLIC_HOST>:3200/api/auth/callback/oidc` as the redirect URI; the
+  public URL still has to be set first.
+
+It can also find MCP servers that advertise themselves on the LAN, such as
+mcp-skills-manager with "Advertise on the local network" on. Docker's default
+network drops mDNS, so that needs `network_mode: host` on mcp-router, with
+Postgres on a published port.
+
+### Upgrading mcp-router from 2.x
+
+mcp-router 3 needs a Postgres and no longer runs as root. Back up the
+`mcp-router-data` volume, stop mcp-router, then:
+
+1. Create its database. The stack only does that for a new Postgres volume. In
+   the postgres container's console:
+
+   ```sh
+   createdb -U cubicecho mcp_router
+   ```
+
+2. Give the data volume to uid 1000, since the old image wrote it as root:
+
+   ```sh
+   docker run --rm -v cubicecho-ai_mcp-router-data:/data alpine chown -R 1000:1000 /data
+   ```
+
+   The volume's prefix is your stack's name, if you gave it another.
+
+3. Set `MCP_ROUTER_AUTH_SECRET`, choose a sign-in as above, and redeploy with the
+   new image pulled.
+
+The first start imports the old config from the volume, and turns the old token
+into an API key, so clients keep working. Revoke it once they have their own.
 
 ### Models: llm-router
 

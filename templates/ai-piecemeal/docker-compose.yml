@@ -5,11 +5,19 @@
 #
 # Set in the stack's environment (generate secrets with `openssl rand -hex 32`):
 #   POSTGRES_PASSWORD
+#   MCP_ROUTER_AUTH_SECRET   signs mcp-router's UI sessions, 32+ characters
 #   LLM_ROUTER_TOKEN         agent-router sends it to llm-router, so set it
 #                            rather than letting llm-router generate one
 #   AGENT_ROUTER_ADMIN_TOKEN admin on agent-router's /graphql
 #   AGENT_ROUTER_SRC         path to a checkout of agent-router (no image yet)
-# Optional: MCP_ROUTER_TOKEN (generated and logged if empty), OPENAI_API_KEY.
+# Optional: OPENAI_API_KEY, and for mcp-router:
+#   MCP_ROUTER_SECURE_LOCAL_NET=true   whoever opens the UI is the admin, and /mcp
+#                            needs no key. Only on a network you trust; otherwise
+#                            sign-in is OIDC (see the guide).
+#   MCP_ROUTER_TOKEN         a 2.x router's token, kept working as an API key
+#
+# Upgrading from mcp-router 2.x? It needs a database and a chown first:
+# https://cubicecho.com/guides/ai-infrastructure/#upgrading-mcp-router-from-2-x
 #
 # Set an app's *_DATABASE_URL to use your own Postgres instead of the bundled one.
 name: cubicecho-ai
@@ -18,13 +26,21 @@ services:
   mcp-router:
     image: vantreeseba/mcp-router:latest
     restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
     environment:
-      MCP_ROUTER_TOKEN: ${MCP_ROUTER_TOKEN:-}
-      SECURE_LOCAL_NET: ${SECURE_LOCAL_NET:-}
+      DATABASE_URL: ${MCP_ROUTER_DATABASE_URL:-postgres://cubicecho:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/mcp_router}
+      BETTER_AUTH_SECRET: ${MCP_ROUTER_AUTH_SECRET:?set MCP_ROUTER_AUTH_SECRET}
+      SECURE_LOCAL_NET: ${MCP_ROUTER_SECURE_LOCAL_NET:-${SECURE_LOCAL_NET:-false}}
+      OIDC_ISSUER: ${MCP_ROUTER_OIDC_ISSUER:-}   # or pair with heautou from the UI
+      OIDC_CLIENT_ID: ${MCP_ROUTER_OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${MCP_ROUTER_OIDC_CLIENT_SECRET:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      MCP_ROUTER_TOKEN: ${MCP_ROUTER_TOKEN:-}   # upgrades only; imported as an API key
     ports:
       - "${MCP_ROUTER_PORT:-3200}:3000"
     volumes:
-      - mcp-router-data:/data
+      - mcp-router-data:/data   # installed servers and caches; runs as uid 1000
 
   llm-router:
     image: ghcr.io/cubicecho/llm-router:latest
@@ -112,6 +128,7 @@ services:
 configs:
   create-databases:
     content: |
+      CREATE DATABASE mcp_router;
       CREATE DATABASE agent_router;
       CREATE DATABASE min_agent;
       CREATE DATABASE task_server;

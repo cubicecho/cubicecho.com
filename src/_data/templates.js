@@ -56,17 +56,26 @@ module.exports = [
     guide: "/guides/mcp/",
     title: "Cubic Echo: MCP servers",
     description:
-      "mcp-skills-manager (skills), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget).",
-    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Empty tokens are generated and printed to each server's logs. Guide: https://cubicecho.com/guides/mcp/",
+      "mcp-skills-manager (skills, with its Postgres), mcp-ragdown (search over your Markdown notes) and mcp-actual (Actual Budget).",
+    note: "Ports: skills 3100, actual 3101, ragdown 3102. Not using Actual Budget? Remove the mcp-actual service. Pair mcp-skills-manager with heautou from its sign-in page within 15 minutes of starting. An empty ragdown or actual token is generated and printed to its logs. Upgrading mcp-skills-manager from 4.x takes a few steps, in the guide. Guide: https://cubicecho.com/guides/mcp/",
     categories: ["cubicecho", "mcp", "ai"],
     env: [
+      publicHost,
+      postgresPassword,
+      secret("SKILLS_AUTH_SECRET", "mcp-skills-manager session secret"),
+      {
+        name: "SKILLS_SECURE_LOCAL_NET",
+        label: "mcp-skills-manager: trusted network (optional)",
+        description:
+          "true signs whoever opens mcp-skills-manager's UI in as the admin and opens its /mcp without a key. Only on a network you trust.",
+        optional: true,
+      },
       {
         name: "NOTES_DIR",
         label: "Notes folder",
         description: "Absolute path on the host to the Markdown folder mcp-ragdown indexes.",
         default: "./notes",
       },
-      secret("SKILLS_TOKEN", "mcp-skills-manager token"),
       secret("RAGDOWN_TOKEN", "mcp-ragdown token"),
       secret("ACTUAL_MCP_TOKEN", "mcp-actual token"),
       {
@@ -103,10 +112,18 @@ module.exports = [
     title: "Cubic Echo: AI, piecemeal",
     description:
       "mcp-router (tools), llm-router (models) and agent-router (agents) as separate services, with min-agent, task-server and one shared Postgres.",
-    note: "Ports: mcp-router 3200, llm-router 3201, min-agent 3203, task-server 3204, agent-router 3205. agent-router has no image yet: AGENT_ROUTER_SRC must be a checkout of it on the host. Guide: https://cubicecho.com/guides/ai-infrastructure/",
+    note: "Ports: mcp-router 3200, llm-router 3201, min-agent 3203, task-server 3204, agent-router 3205. mcp-router 3 keeps its config in Postgres; upgrading from 2.x takes a few steps, in the guide. agent-router has no image yet: AGENT_ROUTER_SRC must be a checkout of it on the host. Guide: https://cubicecho.com/guides/ai-infrastructure/",
     categories: ["cubicecho", "ai"],
     env: [
       postgresPassword,
+      secret("MCP_ROUTER_AUTH_SECRET", "mcp-router session secret"),
+      {
+        name: "MCP_ROUTER_SECURE_LOCAL_NET",
+        label: "mcp-router: trusted network (optional)",
+        description:
+          "true signs whoever opens mcp-router's UI in as the admin and opens its /mcp without a key. Only on a network you trust.",
+        optional: true,
+      },
       secret("LLM_ROUTER_TOKEN", "llm-router token"),
       secret("AGENT_ROUTER_ADMIN_TOKEN", "agent-router admin token"),
       {

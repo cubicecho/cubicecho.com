@@ -17,8 +17,9 @@ with optional per-workspace `env` / `args` / `headers` overrides.
 
 Point one client at the router instead of configuring N servers in every
 client — and give each client exactly the tools it needs. Manage everything
-through the built-in React web UI or hand-edit the flat JSON config and reload,
-with bearer-token auth in front.
+through the built-in React web UI, or over GraphQL at `/graphql` and as MCP
+tools at `/admin/mcp`. People sign in with OIDC — pair it with
+[heautou](/projects/heautou/) — and every client gets an API key of its own.
 
-Stack: TypeScript + Express backend, React web UI, published Docker images on
-GHCR and Docker Hub.
+Stack: TypeScript + Express, GraphQL, Postgres, React web UI, published Docker
+images on GHCR and Docker Hub.

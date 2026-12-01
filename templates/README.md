@@ -39,7 +39,9 @@ flowchart LR
     models[("model servers<br/>Ollama, llama.cpp, hosted APIs")]
 
     heautou -- "setup URL / OIDC" --> apps
+    heautou -- "setup URL / OIDC<br/>(mcp-skills-manager)" --> mcpservers
     heautou -- "setup URL / OIDC" --> allinone
+    heautou -- "setup URL / OIDC<br/>(mcp-router)" --> piece
     mcpservers -- "/mcp tools" --> allinone
     mcpservers -- "/mcp tools, LAN discovery" --> piece
     models --> allinone
@@ -97,8 +99,10 @@ Point an app's `*_DATABASE_URL` at your own Postgres to skip the bundled one.
 
 ## mcp
 
-Three MCP servers that don't depend on each other. Each one has a bearer
-token, a `/mcp` endpoint and a web UI. None of them needs a database.
+Three MCP servers that don't depend on each other, each with a `/mcp` endpoint
+and a web UI. mcp-ragdown and mcp-actual each take a bearer token and need no
+database. mcp-skills-manager signs people in through heautou or any OIDC issuer,
+takes API keys made in its UI from clients, and keeps everything in a Postgres 18.
 
 ```mermaid
 flowchart LR
@@ -108,12 +112,15 @@ flowchart LR
         skills["mcp-skills-manager :3100<br/>skills"]
         ragdown["mcp-ragdown :3102<br/>search Markdown notes"]
         actual["mcp-actual :3101<br/>Actual Budget"]
+        pg[("postgres 18<br/>mcp_skills")]
     end
 
     notes[/"NOTES_DIR → /docs"/]
     actualsrv[("Actual Budget server<br/>ACTUAL_SERVER_URL")]
 
-    clients -- "Bearer token · /mcp" --> skills & ragdown & actual
+    clients -- "API key · /mcp" --> skills
+    clients -- "Bearer token · /mcp" --> ragdown & actual
+    skills -- "DATABASE_URL" --> pg
     notes --> ragdown
     actual -- "sync" --> actualsrv
 ```
@@ -161,7 +168,7 @@ flowchart LR
         agr["agent-router :3205<br/>/v1 · /mcp · /graphql admin"]
         min["min-agent :3203"]
         task["task-server :3204"]
-        pg[("postgres 17<br/>agent_router · min_agent · task_server")]
+        pg[("postgres 17<br/>mcp_router · agent_router<br/>min_agent · task_server")]
     end
 
     user --> mcpr & llmr & min & task
@@ -170,12 +177,15 @@ flowchart LR
     agr -- "provider 'llm'<br/>LLM_ROUTER_TOKEN<br/>model llm/provider/model" --> llmr
     min & task -- "/v1 models" --> llmr
     min & task -. "/v1 agents" .-> agr
-    agr & min & task -- "DATABASE_URL" --> pg
+    mcpr & agr & min & task -- "DATABASE_URL" --> pg
 ```
 
 `LLM_ROUTER_TOKEN` has to be set by you, not generated, because llm-router
-checks it and agent-router sends it. mcp-router and llm-router keep their state
-in `/data` volumes, not in Postgres.
+checks it and agent-router sends it. llm-router keeps its state in its `/data`
+volume, not in Postgres. mcp-router keeps its config in Postgres, and its
+`/data` volume, owned by uid 1000, holds installed servers and caches.
+`MCP_ROUTER_AUTH_SECRET` signs its UI sessions; MCP clients send API keys made
+in the UI.
 
 ## Ports at a glance
 

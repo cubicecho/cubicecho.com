@@ -43,17 +43,6 @@ module.exports = {
       ports: [port(3000, 3000)],
     },
     {
-      slug: "mcp-skills-manager",
-      title: "mcp-skills-manager",
-      sub_title: "Skills for every agent, over MCP",
-      description:
-        "Serves Markdown skills to MCP clients, with a web editor on port 3100. Leave MCP_SKILLS_TOKEN empty and one is generated and printed to the container log.",
-      image: "ghcr.io/cubicecho/mcp-skills-manager:latest",
-      env: [{ name: "MCP_SKILLS_TOKEN", value: "" }],
-      volumes: [data("mcp-skills-manager")],
-      ports: [port(3100, 3000)],
-    },
-    {
       slug: "mcp-actual",
       title: "mcp-actual",
       sub_title: "Your Actual Budget, over MCP",
@@ -79,17 +68,6 @@ module.exports = {
       env: [{ name: "RAGDOWN_TOKEN", value: "" }],
       volumes: [data("mcp-ragdown", "notes", "/docs"), data("mcp-ragdown")],
       ports: [port(3102, 3000)],
-    },
-    {
-      slug: "mcp-router",
-      title: "mcp-router",
-      sub_title: "One endpoint for every MCP server",
-      description:
-        "Installs MCP servers and serves them all over streamable HTTP on port 3200. Leave MCP_ROUTER_TOKEN empty and one is generated and printed once to the container log.",
-      image: "vantreeseba/mcp-router:latest",
-      env: [{ name: "MCP_ROUTER_TOKEN", value: "" }],
-      volumes: [data("mcp-router")],
-      ports: [port(3200, 3000)],
     },
     {
       slug: "llm-router",
