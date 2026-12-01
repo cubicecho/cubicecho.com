@@ -68,9 +68,17 @@ stack's guide explains each one.
 - **Ports:** every app has its own port, the same as in the other guides, and
   none of them is QTS's own `8080`. If one is taken on your NAS, change the
   left-hand number of its `ports:` entry.
-- **The personal-cloud and AI stacks** create their databases with an inline
-  `configs:` block, which needs a recent Docker Compose. If **Validate YAML**
+- **Every stack** creates its databases with an inline `configs:` block, which
+  needs a recent Docker Compose. If **Validate YAML**
   rejects it, update Container Station.
+- **mcp-skills-manager moved** from the app templates to the
+  [mcp stack](/qnap/mcp.yml), because version 5 needs a Postgres. Coming from
+  the app template, follow [Upgrading to 5](/guides/mcp/#upgrading-to-5) with
+  its folder, `/share/Container/mcp-skills-manager/data`, in place of the
+  volume: back it up, remove the old container, and give the folder to uid 1000.
+  In the stack file, change `skills-data:/data` to
+  `/share/Container/mcp-skills-manager/data:/data`, and delete any service you
+  don't want, such as a mcp-ragdown you already run on its own.
 - **Not yet tried on a NAS.** The files follow QNAP's documented format and
   [mcp-router's QNAP files](https://github.com/cubicecho/mcp-router/tree/main/deploy/qnap),
   but this registry hasn't been deployed on QNAP hardware yet. If something

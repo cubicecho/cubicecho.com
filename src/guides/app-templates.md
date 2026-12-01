@@ -35,8 +35,9 @@ that long to show up.
 
 ## 2. Pick a stack
 
-Start with the personal cloud or the MCP servers; the AI stacks are more useful
-once you have something for them to call.
+Start with the personal cloud, whose heautou is the sign-in for the others, or
+the MCP servers. The AI stacks are more useful once you have something for them
+to call.
 
 | template | what it runs | guide |
 | --- | --- | --- |
