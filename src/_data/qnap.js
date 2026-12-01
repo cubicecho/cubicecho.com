@@ -70,17 +70,6 @@ module.exports = {
       ports: [port(3102, 3000)],
     },
     {
-      slug: "mcp-router",
-      title: "mcp-router",
-      sub_title: "One endpoint for every MCP server",
-      description:
-        "Installs MCP servers and serves them all over streamable HTTP on port 3200. Leave MCP_ROUTER_TOKEN empty and one is generated and printed once to the container log.",
-      image: "vantreeseba/mcp-router:latest",
-      env: [{ name: "MCP_ROUTER_TOKEN", value: "" }],
-      volumes: [data("mcp-router")],
-      ports: [port(3200, 3000)],
-    },
-    {
       slug: "llm-router",
       title: "llm-router",
       sub_title: "One OpenAI-compatible endpoint for your model servers",

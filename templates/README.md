@@ -40,6 +40,7 @@ flowchart LR
 
     heautou -- "setup URL / OIDC" --> apps
     heautou -- "setup URL / OIDC" --> allinone
+    heautou -- "setup URL / OIDC<br/>(mcp-router)" --> piece
     heautou -- "setup URL / OIDC<br/>mcp-skills-manager" --> mcpservers
     mcpservers -- "/mcp tools" --> allinone
     mcpservers -- "/mcp tools, LAN discovery" --> piece
@@ -171,7 +172,7 @@ flowchart LR
         agr["agent-router :3205<br/>/v1 · /mcp · /graphql admin"]
         min["min-agent :3203"]
         task["task-server :3204"]
-        pg[("postgres 17<br/>agent_router · min_agent · task_server")]
+        pg[("postgres 17<br/>mcp_router · agent_router<br/>min_agent · task_server")]
     end
 
     user --> mcpr & llmr & min & task
@@ -180,12 +181,15 @@ flowchart LR
     agr -- "provider 'llm'<br/>LLM_ROUTER_TOKEN<br/>model llm/provider/model" --> llmr
     min & task -- "/v1 models" --> llmr
     min & task -. "/v1 agents" .-> agr
-    agr & min & task -- "DATABASE_URL" --> pg
+    mcpr & agr & min & task -- "DATABASE_URL" --> pg
 ```
 
 `LLM_ROUTER_TOKEN` has to be set by you, not generated, because llm-router
-checks it and agent-router sends it. mcp-router and llm-router keep their state
-in `/data` volumes, not in Postgres.
+checks it and agent-router sends it. llm-router keeps its state in its `/data`
+volume, not in Postgres. mcp-router keeps its config in Postgres, and its
+`/data` volume, owned by uid 1000, holds installed servers and caches.
+`MCP_ROUTER_AUTH_SECRET` signs its UI sessions; MCP clients send API keys made
+in the UI.
 
 ## Ports at a glance
 

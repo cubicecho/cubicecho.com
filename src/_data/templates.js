@@ -105,10 +105,18 @@ module.exports = [
     title: "Cubic Echo: AI, piecemeal",
     description:
       "mcp-router (tools), llm-router (models) and agent-router (agents) as separate services, with min-agent, task-server and one shared Postgres.",
-    note: "Ports: mcp-router 3200, llm-router 3201, min-agent 3203, task-server 3204, agent-router 3205. agent-router has no image yet: AGENT_ROUTER_SRC must be a checkout of it on the host. Guide: https://cubicecho.com/guides/ai-infrastructure/",
+    note: "Ports: mcp-router 3200, llm-router 3201, min-agent 3203, task-server 3204, agent-router 3205. mcp-router 3 keeps its config in Postgres; upgrading from 2.x takes a few steps, in the guide. agent-router has no image yet: AGENT_ROUTER_SRC must be a checkout of it on the host. Guide: https://cubicecho.com/guides/ai-infrastructure/",
     categories: ["cubicecho", "ai"],
     env: [
       postgresPassword,
+      secret("MCP_ROUTER_AUTH_SECRET", "mcp-router session secret"),
+      {
+        name: "MCP_ROUTER_SECURE_LOCAL_NET",
+        label: "mcp-router: trusted network (optional)",
+        description:
+          "true signs whoever opens mcp-router's UI in as the admin and opens its /mcp without a key. Only on a network you trust.",
+        optional: true,
+      },
       secret("LLM_ROUTER_TOKEN", "llm-router token"),
       secret("AGENT_ROUTER_ADMIN_TOKEN", "agent-router admin token"),
       {

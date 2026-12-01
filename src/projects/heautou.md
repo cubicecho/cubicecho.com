@@ -16,8 +16,9 @@ heautou, paste it into an app's "Set up sign-in" page, and the app registers
 itself as a client by OAuth Dynamic Client Registration — no client IDs copied
 by hand, no restart. [ethos](/projects/ethos/), [telos](/projects/telos/),
 [philotes](/projects/philotes/), [eunomia](/projects/eunomia/),
-[engrafo](/projects/engrafo/) and [ai-router](/projects/ai-router/) all pair
-this way.
+[engrafo](/projects/engrafo/), [ai-router](/projects/ai-router/),
+[mcp-router](/projects/mcp-router/) and
+[mcp-skills-manager](/projects/mcp-skills-manager/) all pair this way.
 
 Also: device flow, forward auth for apps with no sign-in of their own, and
 API resources. For trusted networks only.
