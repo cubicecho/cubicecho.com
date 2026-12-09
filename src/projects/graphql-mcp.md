@@ -5,6 +5,7 @@ category: dev
 order: 3
 repo: https://github.com/cubicecho/graphql-mcp
 npm: https://www.npmjs.com/package/@cubicecho/graphql-mcp
+homepage: https://cubicecho.github.io/graphql-mcp/
 ---
 
 Point `@cubicecho/graphql-mcp` at a `GraphQLSchema` and every `Query` and
